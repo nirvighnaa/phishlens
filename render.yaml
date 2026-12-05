@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: phishlens-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ANALYSES_PER_MINUTE
+        value: "30"
