@@ -32,7 +32,7 @@ def analyze_rules(url: str):
     checks = [
         (keywords, "sensitive_keywords", 12, "Sensitive terms", "The URL contains terms such as " + ", ".join(keywords) + "."),
         (is_ip, "ip_host", 24, "IP address host", "The address uses a numeric IP address in place of a domain name."),
-        (len(subdomains) >= 3, "subdomains", 17, "Deep subdomain structure", "Several labels appear before the registrable domain."),
+        (len(subdomains) >= 3, "subdomains", 17, "Deep subdomain structure", "The hostname has three or more leading subdomain labels."),
         (features["url_length"] >= 120, "long_url", 10, "Long URL", "The URL is at least 120 characters long, making it harder to inspect."),
         (len(PERCENT_ESCAPE.findall(url)) >= 3, "encoding", 10, "Repeated percent encoding", "Three or more characters are represented using percent escapes."),
         (external_redirect or decoded_path.startswith("//") or bool(re.search(r"https?://", decoded_path, re.I)),

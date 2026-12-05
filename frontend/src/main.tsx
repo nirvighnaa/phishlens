@@ -23,6 +23,12 @@ function readHistory(): HistoryEntry[] {
 
 const percent = (value: number) => (value * 100).toFixed(1) + "%";
 
+function modelPercent(value: number) {
+  if (value > 0.999) return ">99.9%";
+  if (value < 0.001) return "<0.1%";
+  return percent(value);
+}
+
 function Results({ result }: { result: Analysis }) {
   const [copyStatus, setCopyStatus] = useState("");
   const technical = result.technical;
@@ -32,7 +38,7 @@ function Results({ result }: { result: Analysis }) {
         "PhishLens analysis for " + technical.hostname,
         "Heuristic risk: " + result.risk_score + "/100 (" + result.classification + ")",
         "ML phishing probability: " + (result.ml_phishing_probability === null
-          ? "Unavailable" : percent(result.ml_phishing_probability) + " (uncalibrated)"),
+          ? "Unavailable" : modelPercent(result.ml_phishing_probability) + " (uncalibrated)"),
         "Rule score: " + result.rule_score + "/100",
         ...result.indicators.map((item) => "+" + item.points + " " + item.title + ". " + item.explanation),
         ...result.recommendations,
@@ -56,7 +62,7 @@ function Results({ result }: { result: Analysis }) {
       </article>
       <article className="panel score">
         <h3>ML phishing probability</h3>
-        <strong>{result.ml_phishing_probability === null ? "Unavailable" : percent(result.ml_phishing_probability)}</strong>
+        <strong>{result.ml_phishing_probability === null ? "Unavailable" : modelPercent(result.ml_phishing_probability)}</strong>
         <p>{result.ml_phishing_probability === null
           ? "The overall score uses lexical rules only." : "Uncalibrated estimate from the hostname model."}</p>
       </article>
