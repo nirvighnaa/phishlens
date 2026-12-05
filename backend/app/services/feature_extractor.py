@@ -15,6 +15,24 @@ IP_PATTERN = re.compile(
     r"(?:25[0-5]|2[0-4]\d|[01]?\d?\d)$"
 )
 
+# Features the ML model is trained on. Hostname-level only: the training
+# dataset's legitimate URLs are all bare homepages, so path/query/HTTPS
+# features would let the model "cheat" (see docs/methodology.md).
+# Path-level and HTTPS signals are handled by the rule engine instead.
+HOSTNAME_FEATURE_NAMES = [
+    "host_length",
+    "host_num_dots",
+    "host_num_hyphens",
+    "host_num_digits",
+    "host_digit_ratio",
+    "host_num_subdomains",
+    "host_longest_label",
+    "host_entropy",
+    "host_is_ip",
+    "host_has_suspicious_keyword",
+    "host_tld",
+]
+
 
 def _shannon_entropy(text: str) -> float:
     """
@@ -28,9 +46,49 @@ def _shannon_entropy(text: str) -> float:
     return -sum((c / length) * math.log2(c / length) for c in counts.values())
 
 
+def normalized_hostname(url: str) -> str:
+    """
+    Lowercased hostname with a leading 'www.' removed. 'www' is a
+    presentation prefix, not evidence either way, so we ignore it.
+    """
+    hostname = (urlparse(url).hostname or "").lower()
+    return hostname[4:] if hostname.startswith("www.") else hostname
+
+
+def extract_hostname_features(url: str) -> dict:
+    """
+    Hostname-level features used as ML model input.
+    Assumes the URL has already passed validate_url().
+    """
+    host = normalized_hostname(url)
+    extracted = tldextract.extract(url)
+
+    subdomain_parts = [p for p in extracted.subdomain.split(".") if p]
+    if subdomain_parts and subdomain_parts[0] == "www":
+        subdomain_parts = subdomain_parts[1:]
+
+    labels = [label for label in host.split(".") if label]
+    digit_count = sum(c.isdigit() for c in host)
+
+    return {
+        "host_length": len(host),
+        "host_num_dots": host.count("."),
+        "host_num_hyphens": host.count("-"),
+        "host_num_digits": digit_count,
+        "host_digit_ratio": round(digit_count / len(host), 3) if host else 0.0,
+        "host_num_subdomains": len(subdomain_parts),
+        "host_longest_label": max((len(label) for label in labels), default=0),
+        "host_entropy": round(_shannon_entropy(host), 3),
+        "host_is_ip": bool(IP_PATTERN.match(host)),
+        "host_has_suspicious_keyword": any(kw in host for kw in SUSPICIOUS_KEYWORDS),
+        "host_tld": extracted.suffix or "no_tld",
+    }
+
+
 def extract_features(url: str) -> dict:
     """
-    Extracts lexical features from a validated URL.
+    Full-URL lexical features (Phase 4). Not used as ML input; these feed
+    the rule engine and the technical-analysis view.
     Assumes the URL has already passed validate_url().
     """
     parsed = urlparse(url)

@@ -1,8 +1,9 @@
 """
-One-time script to clean the raw PhiUSIIL dataset and produce a
-train/test-ready CSV using our OWN feature extractor (not the dataset's
-pre-computed features), so training stays consistent with what the
-live API computes at request time.
+Builds the hostname-level training set from the raw PhiUSIIL dataset.
+
+Why hostname-only: the dataset's legitimate URLs are all bare HTTPS
+homepages (no path, no query), so path/query/HTTPS features would leak
+the label. See docs/methodology.md.
 
 Run from backend/ with the venv active:
     python app/ml/prepare_dataset.py
@@ -16,69 +17,81 @@ import pandas as pd
 # Allow running this script directly (adds backend/ to the import path)
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
-from app.services.feature_extractor import extract_features
-from app.utils.validators import validate_url, URLValidationError
+from app.services.feature_extractor import (
+    HOSTNAME_FEATURE_NAMES,
+    extract_hostname_features,
+    normalized_hostname,
+)
+from app.utils.validators import URLValidationError, validate_url
 
-RAW_PATH = Path(__file__).resolve().parents[3] / "data" / "raw" / "PhiUSIIL_Phishing_URL_Dataset.csv"
-OUT_PATH = Path(__file__).resolve().parents[3] / "data" / "processed" / "dataset_features.csv"
+ROOT = Path(__file__).resolve().parents[3]
+RAW_PATH = ROOT / "data" / "raw" / "PhiUSIIL_Phishing_URL_Dataset.csv"
+OUT_PATH = ROOT / "data" / "processed" / "hostname_features.csv"
 
 
 def main():
-    print(f"Loading raw dataset from: {RAW_PATH}")
-    df = pd.read_csv(RAW_PATH)
-
-    print(f"Raw shape: {df.shape}")
-    print(f"Columns: {list(df.columns)}")
-
-    # PhiUSIIL uses 'URL' and 'label' columns (1 = legitimate, 0 = phishing
-    # in the original dataset card — we'll confirm and normalize below).
-    if "URL" not in df.columns or "label" not in df.columns:
-        raise ValueError(
-            "Expected columns 'URL' and 'label' not found. "
-            f"Actual columns: {list(df.columns)}"
-        )
-
-    df = df[["URL", "label"]].copy()
+    df = pd.read_csv(RAW_PATH, usecols=["URL", "label"])
+    print(f"Raw rows: {len(df)}")
 
     before = len(df)
-    df = df.dropna(subset=["URL", "label"])
-    df = df.drop_duplicates(subset=["URL"])
+    df = df.dropna(subset=["URL", "label"]).drop_duplicates(subset=["URL"])
     print(f"Dropped {before - len(df)} rows (missing values or duplicate URLs)")
 
-    # Normalize label: we standardize to 1 = PHISHING, 0 = LEGITIMATE
-    # for the rest of our pipeline, regardless of the source dataset's convention.
-    # PhiUSIIL's dataset card defines label=1 as legitimate, 0 as phishing —
-    # so we flip it here to match our own convention.
-    df["label"] = df["label"].apply(lambda x: 0 if x == 1 else 1)
+    # Source convention (UCI dataset page): 1 = legitimate, 0 = phishing.
+    # Our convention everywhere else: 1 = phishing, 0 = legitimate.
+    df["label"] = (df["label"] == 0).astype(int)
 
-    print("Label distribution after normalization (1=phishing, 0=legitimate):")
-    print(df["label"].value_counts())
+    # Check the hypothesis from the EDA: do legitimate URLs mostly start with www.?
+    had_www = df["URL"].str.contains(r"^https?://www\.", case=False, regex=True)
+    print("\nShare of URLs starting with 'www.' (0=legitimate, 1=phishing):")
+    print(had_www.groupby(df["label"]).mean().round(3))
 
-    features_list = []
+    rows = []
     skipped = 0
-
-    for i, row in df.iterrows():
+    for n, (url, label) in enumerate(zip(df["URL"], df["label"]), start=1):
         try:
-            clean_url = validate_url(str(row["URL"]))
-            feats = extract_features(clean_url)
-            feats["label"] = row["label"]
-            features_list.append(feats)
-        except URLValidationError:
+            clean = validate_url(str(url))
+            feats = extract_hostname_features(clean)
+            feats["hostname"] = normalized_hostname(clean)
+            feats["label"] = int(label)
+            rows.append(feats)
+        except (URLValidationError, ValueError):
             skipped += 1
-        except Exception:
-            skipped += 1
+        if n % 50000 == 0:
+            print(f"  processed {n} rows...")
 
-        if i % 20000 == 0 and i > 0:
-            print(f"Processed {i} rows...")
+    out = pd.DataFrame(rows)
+    print(f"\nExtracted {len(out)} rows, skipped {skipped} that failed validation")
 
-    print(f"Skipped {skipped} rows that failed validation/feature extraction")
+    # Hostnames that appear under BOTH labels are ambiguous at hostname level.
+    before = len(out)
+    label_counts = out.groupby("hostname")["label"].nunique()
+    conflicting = label_counts[label_counts > 1].index
+    out = out[~out["hostname"].isin(conflicting)]
+    print(
+        f"Dropped {before - len(out)} rows whose hostname appears under both "
+        f"labels ({len(conflicting)} hostnames)"
+    )
 
-    result_df = pd.DataFrame(features_list)
-    print(f"Final processed shape: {result_df.shape}")
+    # One row per hostname, so the same host can't end up in train AND test.
+    before = len(out)
+    out = out.drop_duplicates(subset=["hostname"])
+    print(f"Dropped {before - len(out)} duplicate-hostname rows")
+
+    print("\nFinal shape:", out.shape)
+    print("Label distribution (1=phishing, 0=legitimate):")
+    print(out["label"].value_counts())
+
+    print("\nFeature means by label:")
+    print(out.drop(columns=["hostname", "host_tld"]).groupby("label").mean().T)
+
+    for lbl, name in [(0, "legitimate"), (1, "phishing")]:
+        print(f"\nTop TLDs - {name}:")
+        print(out.loc[out["label"] == lbl, "host_tld"].value_counts(normalize=True).head(5).round(3))
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    result_df.to_csv(OUT_PATH, index=False)
-    print(f"Saved to: {OUT_PATH}")
+    out[["hostname"] + HOSTNAME_FEATURE_NAMES + ["label"]].to_csv(OUT_PATH, index=False)
+    print(f"\nSaved to: {OUT_PATH}")
 
 
 if __name__ == "__main__":
