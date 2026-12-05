@@ -43,7 +43,7 @@ function App() {
       </Link>
       <nav className="nav small" aria-label="Main"><NavLink to="/history">History</NavLink><NavLink to="/dashboard">Dashboard</NavLink></nav>
     </div></header>
-    <main className="route-stage"><AnimatePresence initial={false}>
+    <main className="route-stage"><AnimatePresence>
       <RouteScreen key={location.pathname} location={location} />
     </AnimatePresence></main>
     <footer className="footer small"><div className="container-shell flex justify-between gap-4">

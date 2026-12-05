@@ -96,18 +96,29 @@ export function Landing() {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.46, delay: order * 0.08, ease },
   });
+  const reveal = (order: number) => ({
+    initial: reduce ? false as const : { opacity: 0, y: 20 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: reduce ? 0 : 0.55, delay: reduce ? 0 : order * 0.08, ease },
+  });
 
   return <>
     <section className="hero" onPointerMove={positionSpotlight} onPointerLeave={() => { rawX.set(0); rawY.set(0); }}>
       <div className="hero-grid" aria-hidden="true" />
-      <motion.div className="spotlight" style={{ x, y }} aria-hidden="true" />
+      <motion.div className="spotlight" style={{ x, y }} aria-hidden="true"><i className="lens-ring" /></motion.div>
       <div className="container-shell hero-content">
         <div className="scanner-copy">
         <motion.h1 {...enter(0)}>Detect suspicious links before they <em>become a problem.</em></motion.h1>
         <motion.p className="subline" {...enter(1)}>Inspect the hostname with machine learning and check the full URL for phishing patterns. See the evidence before you open the link.</motion.p>
         </div>
         <motion.form className="form" onSubmit={submit} noValidate {...enter(2)}>
-          <h2 className="instrument-title">Link inspector</h2>
+          <h2 className="instrument-title">Link inspector
+            <svg className="signal-trace" viewBox="0 0 120 30" aria-hidden="true">
+              <path d="M0 18h26l5-6 6 12 9-21 8 24 6-9h60" />
+              <path className="signal-pulse" d="M0 18h26l5-6 6 12 9-21 8 24 6-9h60" pathLength="100" />
+            </svg>
+          </h2>
           <label htmlFor="url" className="small">URL to analyze</label>
           <div className="form-row">
             <div className="input-shell">
@@ -148,17 +159,17 @@ export function Landing() {
     <section className="block-section container-shell">
       <h2>How it works</h2>
       <div className="workflow grid gap-4 md:grid-cols-3">
-        {steps.map(([title, detail], index) => <Card key={title}>
+        {steps.map(([title, detail], index) => <motion.div className="card" key={title} {...reveal(index)}>
           <span className="step-icon"><StepIcon index={index} /></span>
           <h3>{title}</h3><p className="small mt-2">{detail}</p>
-        </Card>)}
+        </motion.div>)}
       </div>
     </section>
     <section className="block-section container-shell grid gap-6 md:grid-cols-2">
       <div><h2>What we check</h2><p className="text-muted">The analysis uses the text of the link and the structure of its destination.</p></div>
-      <div>{checks.map(([title, detail]) => <div className="check" key={title}>
+      <div>{checks.map(([title, detail], index) => <motion.div className="check" key={title} {...reveal(index)}>
         <h3>{title}</h3><p className="small text-muted">{detail}</p>
-      </div>)}</div>
+      </motion.div>)}</div>
     </section>
     <section className="container-shell py-12">
       <Card><h2>Privacy and safety</h2>
