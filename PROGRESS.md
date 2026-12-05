@@ -24,3 +24,9 @@ The work started from a clean main branch at `9301599`. The existing raw and pro
 ## Remaining work and blockers
 
 Hosted rollout requires a connected Render service and the corresponding frontend and API origins. There is no verified public deployment URL.
+
+## Frontend redesign verification
+
+Captured the running desktop and mobile baseline from port 5173. The mounted entry was frontend/src/main.tsx, and the browser loaded frontend/src/style.css from this checkout. Tailwind and its Vite plugin both resolved to 4.3.5. The earlier redesign was present as uncommitted files over a42e98f. The baseline console reported a missing favicon.
+
+Redesigned the scanner, risk evidence, history table and dashboard. Removed the moving globe, added a favicon and checked Tailwind against its current Vite setup guide. Captured all four pages on the live development server and the production build at 1440px and 390px. Both sets showed matching layouts, zero horizontal overflow, and no failed imports or console errors. Six Playwright tests passed. Screenshots are in frontend/screenshots. The connected Vercel account returned no PhishLens project by name or repository. A separate Lovable design preview was created at the user's request.

@@ -1,25 +1,15 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  use: { baseURL: "http://127.0.0.1:5173", channel: "msedge" },
+  use: { baseURL: "http://127.0.0.1:5178", channel: "msedge" },
   projects: [
-    { name: "Desktop", use: { ...devices["Desktop Edge"] } },
-    { name: "Mobile", use: { ...devices["Pixel 7"] } },
+    { name: "Desktop", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "Mobile", use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
   ],
-  webServer: [
-    {
-      command: process.env.PHISHLENS_PYTHON
-        ? '"' + process.env.PHISHLENS_PYTHON + '" -m uvicorn app.main:app --no-access-log'
-        : (process.platform === "win32" ? "venv\\Scripts\\python.exe" : "venv/bin/python") + " -m uvicorn app.main:app --no-access-log",
-      cwd: "../backend",
-      url: "http://127.0.0.1:8000/api/health",
-      reuseExistingServer: true,
-    },
-    {
-      command: "npm run dev -- --host 127.0.0.1 --strictPort",
-      url: "http://127.0.0.1:5173",
-      reuseExistingServer: true,
-    },
-  ],
+  webServer: {
+    command: "npm run dev -- --mode demo --host 127.0.0.1 --port 5178 --strictPort",
+    url: "http://127.0.0.1:5178",
+    reuseExistingServer: true,
+  },
 });

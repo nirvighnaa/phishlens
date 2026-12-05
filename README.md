@@ -1,8 +1,6 @@
 # PhishLens
 
-PhishLens inspects the text of a URL for phishing signals. A hostname classifier estimates phishing likelihood and a lexical rule engine explains structural indicators. The React interface provides a risk breakdown, suggested safety actions, a copyable report and optional browser history.
-
-![PhishLens dashboard showing risk, rule explanations and recommended actions](docs/dashboard.png)
+PhishLens inspects the text of a URL for phishing signals. A hostname classifier estimates phishing likelihood and a lexical rule engine explains structural indicators. The React interface explains URL anatomy, shows risk and safety actions, and summarizes scans from the current browser tab.
 
 ## Run locally on Windows
 
@@ -23,7 +21,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [PhishLens](http://localhost:5173). The [FastAPI documentation](http://127.0.0.1:8000/docs) describes the API. A small, first-party release model is bundled. Local development and inference require no dataset downloads.
+Open [PhishLens](http://localhost:5173) and select **Try an example**. The frontend uses FastAPI through the development proxy by default. For the standalone example, run `npm.cmd run dev -- --mode demo`. The [FastAPI documentation](http://127.0.0.1:8000/docs) describes the API. A small, first-party release model is bundled. Local development and inference require no dataset downloads.
 
 ## Architecture
 
@@ -72,7 +70,7 @@ Analysis accepts HTTP(S) URLs up to 2,048 characters and prepends HTTPS when the
 
 ## Security and limitations
 
-The service does not resolve, fetch, follow, or execute submitted URLs. Public-suffix extraction uses the bundled offline snapshot. Full URLs are submitted in the request body. Responses omit user information, path contents, and query values. The supplied Uvicorn command disables access logging. Keep upstream body logging disabled as well. CORS uses exact origins. The process-local rate limiter defaults to 30 analyses per minute per peer and resets across restarts. Configure forwarding only from infrastructure you trust. The application keeps opt-in hostname and score history in browser storage, and the user can clear it.
+The service does not resolve, fetch, follow, or execute submitted URLs. Public-suffix extraction uses the bundled offline snapshot. In live mode, full URLs are submitted in the request body. Responses omit user information, path contents, and query values. The supplied Uvicorn command disables access logging. Keep upstream body logging disabled as well. CORS uses exact origins. The process-local rate limiter defaults to 30 analyses per minute per peer and resets across restarts. Configure forwarding only from infrastructure you trust. The frontend keeps live history in tab-scoped session storage and saves labeled demonstration records in local storage, redacts live query values and fragments, and provides a **Clear history** button.
 
 A low score cannot certify safety. The system cannot see website content, redirect chains, registration history, compromised pages, or current threat intelligence. The hostname classifier may learn dataset-specific patterns, and legitimate authentication and internationalized links can trigger rules.
 
@@ -87,15 +85,15 @@ npm.cmd run build
 npm.cmd test
 ```
 
-The Playwright suite uses installed Microsoft Edge and starts both services. Set `PHISHLENS_PYTHON` if the test runner should use a different Python executable. Keep ports 5173 and 8000 available or run this project’s services on those ports before testing.
+The Playwright suite uses installed Microsoft Edge and exercises the demo at 1440px and 390px. Leave `VITE_API_URL` unset for this suite. The test runner starts its own demo on port 5178.
 
 ## Deployment
 
-Vercel serves the static Vite frontend. The FastAPI service runs in a separate container. Render Free is suitable for a portfolio demonstration, subject to its quotas, cold starts and usage terms. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Render Free](https://render.com/docs/free)
+The Vercel configuration builds the static Vite frontend. The FastAPI service runs in a separate container. Render Free is suitable for a portfolio demonstration, subject to its quotas, cold starts and usage terms. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Render Free](https://render.com/docs/free)
 
 1. Create a Vercel Vite project from this repository with `frontend` as its Root Directory. Select Node.js 24. The checked-in configuration uses `npm ci`, `npm run build` and `dist`.
 2. On Render, import the repository as a Blueprint using `render.yaml`. Set `CORS_ORIGINS` to a JSON array containing the exact HTTPS Vercel production origin. The backend container includes the trained joblib artifact and honors the provider’s `PORT`.
-3. Set Vercel’s production `VITE_API_BASE_URL` to the HTTPS Render origin and redeploy. The variable is public and baked into the frontend build.
+3. Set Vercel’s production `VITE_API_URL` to the HTTPS Render origin and redeploy. The variable is public and baked into the frontend build.
 4. Verify `/api/health`, check that `/api/model` reports `available: true`, then submit a novel URL through the deployed UI and check for both ML and rule output.
 
 To exercise the backend container locally, run `docker build -t phishlens-api ./backend` and `docker run --rm -p 8000:8000 phishlens-api` from the root.
