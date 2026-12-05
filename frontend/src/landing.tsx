@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { useNavigate } from "react-router";
-import { motion, useIsPresent, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useIsPresent, useMotionValue, useReducedMotion, useSpring, useScroll, useTransform, type MotionStyle } from "motion/react";
+import { OpticalLens } from "./optical-lens";
 import { analyzeUrl, exampleUrl, isDemo, normalizeUrl, saveScan } from "./services/api";
 import { Button, Card, ease, Input, UrlAnatomy } from "./ui";
 
@@ -29,6 +30,11 @@ export function Landing() {
   const rawY = useMotionValue(0);
   const x = useSpring(rawX, { visualDuration: 0.12, bounce: 0 });
   const y = useSpring(rawY, { visualDuration: 0.12, bounce: 0 });
+  const tiltX = useTransform(x, [-1, 1], ["-32deg", "32deg"]);
+  const tiltY = useTransform(y, [-1, 1], ["22deg", "-22deg"]);
+  const hero = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const separation = useTransform(scrollYProgress, [0, 0.65], [0, 0.85]);
   const [url, setUrl] = useState("");
   const [scan, setScan] = useState<string | null>(null);
   const [stage, setStage] = useState(0);
@@ -54,8 +60,8 @@ export function Landing() {
   function positionSpotlight(event: PointerEvent<HTMLElement>) {
     if (reduce || event.pointerType !== "mouse") return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    rawX.set(event.clientX - bounds.left - bounds.width / 2);
-    rawY.set(event.clientY - bounds.top - bounds.height / 2);
+    rawX.set(2 * (event.clientX - bounds.left) / bounds.width - 1);
+    rawY.set(2 * (event.clientY - bounds.top) / bounds.height - 1);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -104,14 +110,16 @@ export function Landing() {
   });
 
   return <>
-    <section className="hero" onPointerMove={positionSpotlight} onPointerLeave={() => { rawX.set(0); rawY.set(0); }}>
+    <section ref={hero} className="hero" onPointerMove={positionSpotlight} onPointerLeave={() => { rawX.set(0); rawY.set(0); }}>
       <div className="hero-grid" aria-hidden="true" />
-      <motion.div className="spotlight" style={{ x, y }} aria-hidden="true"><i className="lens-ring" /></motion.div>
       <div className="container-shell hero-content">
         <div className="scanner-copy">
         <motion.h1 {...enter(0)}>Detect suspicious links before they <em>become a problem.</em></motion.h1>
         <motion.p className="subline" {...enter(1)}>Inspect the hostname with machine learning and check the full URL for phishing patterns. See the evidence before you open the link.</motion.p>
         </div>
+        <motion.div className="hero-optics" style={{ "--pointer-x": reduce ? "0deg" : tiltX, "--pointer-y": reduce ? "0deg" : tiltY, "--explode": reduce ? 0 : separation } as MotionStyle}>
+          <OpticalLens />
+        </motion.div>
         <motion.form className="form" onSubmit={submit} noValidate {...enter(2)}>
           <h2 className="instrument-title">Link inspector
             <svg className="signal-trace" viewBox="0 0 120 30" aria-hidden="true">

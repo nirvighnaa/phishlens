@@ -202,3 +202,10 @@ h3 { font-size: 16px; line-height: 24px; }
  .scan-table td {padding-block:0;}
 }
 .history-host {display:block;font-size:16px;line-height:24px;overflow-wrap:anywhere;margin-bottom:4px;}
+.hero-optics { grid-column: 2; grid-row: 1 / 3; min-width: 0; }
+.hero-content { row-gap: 28px; padding-block: 48px; }
+.hero-content .form { grid-column: 1; width: 100%; }
+@media (max-width: 800px) {
+  .hero-optics { grid-column: 1; grid-row: 2; width: min(100%, 340px); justify-self: center; }
+  .hero-content { row-gap: 16px; }
+}

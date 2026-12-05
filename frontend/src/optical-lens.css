@@ -1,0 +1,312 @@
+.optical-scene {
+  --metal-deep: oklch(0.105 0.009 255);
+  --metal-dark: oklch(0.19 0.012 255);
+  --metal-mid: oklch(0.34 0.014 255);
+  --metal-light: oklch(0.57 0.016 255);
+  --metal-edge: oklch(0.72 0.012 255);
+  --blade-dark: oklch(0.16 0.015 250);
+  --blade-light: oklch(0.3 0.018 250);
+  --glass-core: oklch(0.22 0.055 190 / 42%);
+  --glass-edge: oklch(0.09 0.01 210 / 88%);
+  --glass-highlight: oklch(0.83 0.1 182 / 24%);
+  --glass-line: oklch(0.79 0.12 182 / 52%);
+  --grid-line: oklch(0.66 0.02 260 / 11%);
+  position: relative;
+  width: min(100%, 590px);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  perspective: 1050px;
+  transform-style: preserve-3d;
+}
+
+.optical-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 1;
+  border: 1px solid var(--grid-line);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.optical-orbit-outer {
+  width: 94%;
+}
+
+.optical-orbit-inner {
+  width: 76%;
+  border-style: dashed;
+  animation: orbit-turn 50s linear infinite;
+}
+
+.optical-crosshair {
+  position: absolute;
+  inset: 4%;
+  opacity: 0.65;
+}
+
+.optical-crosshair::before,
+.optical-crosshair::after {
+  position: absolute;
+  background: var(--grid-line);
+  content: "";
+}
+
+.optical-crosshair::before {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+.optical-crosshair::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.optical-assembly {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 73%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotateX(calc(56deg + var(--pointer-y))) rotateY(var(--pointer-x)) rotateZ(-18deg);
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+  will-change: transform;
+}
+
+.lens-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.lens-rear {
+  transform: translate3d(calc(var(--explode) * -30px), calc(var(--explode) * 100px), calc(-82px + var(--explode) * -80px));
+}
+
+.lens-barrel {
+  transform: translate3d(calc(var(--explode) * -16px), calc(var(--explode) * 62px), calc(-48px + var(--explode) * -45px));
+}
+
+.lens-optic-back {
+  transform: translate3d(calc(var(--explode) * -4px), calc(var(--explode) * 27px), calc(-20px + var(--explode) * -15px));
+}
+
+.lens-aperture {
+  transform: translate3d(calc(var(--explode) * 15px), calc(var(--explode) * -14px), calc(5px + var(--explode) * 35px));
+}
+
+.lens-optic-front {
+  transform: translate3d(calc(var(--explode) * 30px), calc(var(--explode) * -53px), calc(30px + var(--explode) * 90px));
+}
+
+.lens-front {
+  transform: translate3d(calc(var(--explode) * 46px), calc(var(--explode) * -91px), calc(55px + var(--explode) * 145px));
+}
+
+.rear-mount,
+.barrel-rim,
+.front-ring,
+.optic-surface {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.rear-mount {
+  inset: 9%;
+  border: 1px solid var(--metal-mid);
+  background: conic-gradient(from 20deg, var(--metal-deep), var(--metal-mid), var(--metal-dark), var(--metal-light), var(--metal-deep));
+  box-shadow: 0 22px 32px var(--bg), inset 0 0 0 12px var(--metal-dark);
+}
+
+.rear-mount > span {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 118%;
+  height: 8%;
+  background: var(--metal-dark);
+  transform: translate(-50%, -50%);
+}
+
+.rear-mount > span:nth-child(2) {
+  transform: translate(-50%, -50%) rotate(60deg);
+}
+
+.rear-mount > span:nth-child(3) {
+  transform: translate(-50%, -50%) rotate(120deg);
+}
+
+.barrel-rim {
+  inset: 3%;
+  border: 1px solid var(--metal-mid);
+  background: conic-gradient(from 110deg, var(--metal-dark), var(--metal-light), var(--metal-deep), var(--metal-mid), var(--metal-dark));
+  box-shadow: inset 0 0 0 10px var(--metal-deep), 0 18px 24px var(--bg);
+  -webkit-mask: radial-gradient(circle, transparent 0 66%, oklch(0 0 0) 66.5%);
+  mask: radial-gradient(circle, transparent 0 66%, oklch(0 0 0) 66.5%);
+}
+
+.optic-surface {
+  inset: 13%;
+  overflow: hidden;
+  border: 1px solid var(--glass-line);
+  background: radial-gradient(circle at 35% 28%, var(--glass-highlight), transparent 34%), radial-gradient(circle at 54% 55%, var(--glass-core), var(--glass-edge));
+  box-shadow: inset 0 0 34px var(--glass-line), inset 0 0 0 9px var(--metal-deep);
+}
+
+.optic-surface-back {
+  inset: 17%;
+  opacity: 0.75;
+}
+
+.optic-surface-front {
+  inset: 15%;
+  opacity: 0.58;
+}
+
+.optic-glint {
+  position: absolute;
+  top: -20%;
+  left: 24%;
+  width: 12%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, var(--glass-highlight), transparent);
+  transform: rotate(38deg);
+}
+
+.aperture-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 14px var(--bg));
+}
+
+.aperture-seat {
+  fill: var(--metal-deep);
+  stroke: var(--metal-mid);
+  stroke-width:3;
+}
+
+.aperture-blades {
+  transform-origin: 256px 256px;
+  animation: aperture-arrive 1.7s cubic-bezier(0.16, 1, 0.3, 1) both, aperture-drift 24s 1.7s linear infinite;
+}
+
+.aperture-blade {
+  fill: var(--blade-light);
+  stroke: var(--metal-light);
+  stroke-width: 1.1;
+}
+
+.aperture-blade:nth-child(even) {
+  fill: var(--blade-dark);
+}
+
+.aperture-opening {
+  fill: var(--bg);
+  stroke: var(--glass-line);
+  stroke-width: 2;
+}
+
+.aperture-edge {
+  fill: none;
+  stroke: var(--metal-light);
+  stroke-width: 2;
+}
+
+.front-ring {
+  inset: 0;
+  border: 1px solid var(--metal-light);
+  background: conic-gradient(from 35deg, var(--metal-deep), var(--metal-light), var(--metal-dark), var(--metal-edge), var(--metal-dark), var(--metal-mid), var(--metal-deep));
+  box-shadow: inset 0 0 0 5px var(--metal-deep), 0 20px 30px var(--bg);
+  -webkit-mask: radial-gradient(circle, transparent 0 61%, oklch(0 0 0) 61.4%);
+  mask: radial-gradient(circle, transparent 0 61%, oklch(0 0 0) 61.4%);
+}
+
+.front-ring-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: center;
+  animation: ring-turn 36s linear infinite;
+}
+
+.ring-outer-line,
+.ring-fine-line,
+.ring-inner-line {
+  fill: none;
+  stroke: var(--metal-light);
+}
+
+.ring-outer-line {
+  stroke-width: 1;
+}
+
+.ring-fine-line {
+  stroke-width: 0.7;
+  opacity: 0.65;
+}
+
+.ring-inner-line {
+  stroke-width: 2;
+  stroke: var(--glass-line);
+}
+
+.ring-tick {
+  stroke: var(--metal-light);
+  stroke-width: 1;
+}
+
+.ring-tick-major {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.ring-screw {
+  fill: var(--metal-deep);
+  stroke: var(--metal-light);
+  stroke-width: 1;
+}
+
+.ring-screw-slot {
+  stroke: var(--metal-light);
+  stroke-width: 1.4;
+}
+
+.ring-engraving {
+  fill: var(--metal-edge);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+
+@keyframes aperture-arrive {
+  0% { transform: rotate(-125deg) scale(0.68); }
+  65% { transform: rotate(14deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes aperture-drift {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ring-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbit-turn {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .optical-scene * { animation: none; transition: none; }
+}
