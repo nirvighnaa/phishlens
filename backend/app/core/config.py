@@ -1,21 +1,14 @@
-from pydantic_settings import BaseSettings
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """
-    Centralized application configuration.
-
-    Values here can be overridden by environment variables (or a .env file)
-    without touching code — this is how we'll handle secrets like API keys
-    and database URLs later without ever committing them to Git.
-    """
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     APP_NAME: str = "PhishLens API"
-    APP_VERSION: str = "0.1.0"
-    ENVIRONMENT: str = "development"
-
-    class Config:
-        env_file = ".env"
+    APP_VERSION: str = "1.0.0"
+    CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    ANALYSES_PER_MINUTE: int = Field(default=30, ge=1)
 
 
 settings = Settings()
