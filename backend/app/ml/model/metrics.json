@@ -1,0 +1,236 @@
+{
+  "dataset_sha256": "fccb70ecf8df0e61f1967417f38e65bc65f989351c2d3f0f2f90d413141d3a18",
+  "python": "3.14.2",
+  "scikit_learn": "1.9.1",
+  "seed": 42,
+  "split": "StratifiedGroupKFold, grouped by registrable domain (private suffixes included)",
+  "splits": {
+    "train": {
+      "rows": 131086,
+      "phishing": 50212,
+      "groups": 118396
+    },
+    "validation": {
+      "rows": 43697,
+      "phishing": 16738,
+      "groups": 39461
+    },
+    "test": {
+      "rows": 43696,
+      "phishing": 16737,
+      "groups": 39396
+    }
+  },
+  "selection": "Highest validation F1, then ROC-AUC, then fewer features",
+  "training_bias": {
+    "mean_dots_by_label": {
+      "0": 1.1615352276380542,
+      "1": 1.7606349079901218
+    },
+    "mean_subdomains_by_label": {
+      "0": 0.03066498503845488,
+      "1": 0.7254441169441568
+    },
+    "top_suffix_shares_by_label": {
+      "0": {
+        "com": 0.509335509558078,
+        "org": 0.12384697183272746,
+        "net": 0.02958923757944457,
+        "co.uk": 0.028834977866805153,
+        "de": 0.024828745950490887
+      },
+      "1": {
+        "com": 0.4316697203855652,
+        "app": 0.07249263124352745,
+        "co": 0.052099099816776864,
+        "net": 0.036644626782442444,
+        "dev": 0.02965426591253087
+      }
+    }
+  },
+  "candidates": [
+    {
+      "model": "logistic_regression",
+      "variant": "all_hostname_features",
+      "features": [
+        "host_length",
+        "host_num_dots",
+        "host_num_hyphens",
+        "host_num_digits",
+        "host_digit_ratio",
+        "host_num_subdomains",
+        "host_longest_label",
+        "host_entropy",
+        "host_is_ip",
+        "host_has_suspicious_keyword",
+        "host_tld"
+      ],
+      "validation": {
+        "accuracy": 0.8631256150307801,
+        "precision": 0.9382384095168256,
+        "recall": 0.6879555502449516,
+        "f1": 0.7938368205163558,
+        "roc_auc": 0.8938288729010042,
+        "confusion_matrix": [
+          [
+            26201,
+            758
+          ],
+          [
+            5223,
+            11515
+          ]
+        ]
+      }
+    },
+    {
+      "model": "random_forest",
+      "variant": "all_hostname_features",
+      "features": [
+        "host_length",
+        "host_num_dots",
+        "host_num_hyphens",
+        "host_num_digits",
+        "host_digit_ratio",
+        "host_num_subdomains",
+        "host_longest_label",
+        "host_entropy",
+        "host_is_ip",
+        "host_has_suspicious_keyword",
+        "host_tld"
+      ],
+      "validation": {
+        "accuracy": 0.8412934526397693,
+        "precision": 0.9220700938603289,
+        "recall": 0.6397419046481061,
+        "f1": 0.7553878170082184,
+        "roc_auc": 0.864755768785986,
+        "confusion_matrix": [
+          [
+            26054,
+            905
+          ],
+          [
+            6030,
+            10708
+          ]
+        ]
+      }
+    },
+    {
+      "model": "logistic_regression",
+      "variant": "without_depth",
+      "features": [
+        "host_length",
+        "host_num_hyphens",
+        "host_num_digits",
+        "host_digit_ratio",
+        "host_longest_label",
+        "host_entropy",
+        "host_is_ip",
+        "host_has_suspicious_keyword",
+        "host_tld"
+      ],
+      "validation": {
+        "accuracy": 0.860493855413415,
+        "precision": 0.9376542194439875,
+        "recall": 0.6810849563866651,
+        "f1": 0.7890365448504983,
+        "roc_auc": 0.8926830540559967,
+        "confusion_matrix": [
+          [
+            26201,
+            758
+          ],
+          [
+            5338,
+            11400
+          ]
+        ]
+      }
+    },
+    {
+      "model": "random_forest",
+      "variant": "without_depth",
+      "features": [
+        "host_length",
+        "host_num_hyphens",
+        "host_num_digits",
+        "host_digit_ratio",
+        "host_longest_label",
+        "host_entropy",
+        "host_is_ip",
+        "host_has_suspicious_keyword",
+        "host_tld"
+      ],
+      "validation": {
+        "accuracy": 0.8110167746069524,
+        "precision": 0.89939713639789,
+        "recall": 0.5704385231210419,
+        "f1": 0.6981063098632742,
+        "roc_auc": 0.8642617254222258,
+        "confusion_matrix": [
+          [
+            25891,
+            1068
+          ],
+          [
+            7190,
+            9548
+          ]
+        ]
+      }
+    }
+  ],
+  "selected": {
+    "model": "logistic_regression",
+    "variant": "all_hostname_features",
+    "features": [
+      "host_length",
+      "host_num_dots",
+      "host_num_hyphens",
+      "host_num_digits",
+      "host_digit_ratio",
+      "host_num_subdomains",
+      "host_longest_label",
+      "host_entropy",
+      "host_is_ip",
+      "host_has_suspicious_keyword",
+      "host_tld"
+    ],
+    "validation": {
+      "accuracy": 0.8631256150307801,
+      "precision": 0.9382384095168256,
+      "recall": 0.6879555502449516,
+      "f1": 0.7938368205163558,
+      "roc_auc": 0.8938288729010042,
+      "confusion_matrix": [
+        [
+          26201,
+          758
+        ],
+        [
+          5223,
+          11515
+        ]
+      ]
+    }
+  },
+  "test": {
+    "accuracy": 0.8654567923837422,
+    "precision": 0.9404510790199578,
+    "recall": 0.6925972396486826,
+    "f1": 0.7977153081237313,
+    "roc_auc": 0.8955961393939497,
+    "confusion_matrix": [
+      [
+        26225,
+        734
+      ],
+      [
+        5145,
+        11592
+      ]
+    ]
+  }
+}

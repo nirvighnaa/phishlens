@@ -35,3 +35,14 @@ data/processed/*
 .DS_Store
 .vscode/
 *.log
+
+# Small trusted release model. Datasets remain excluded.
+!backend/app/ml/model/phishlens.joblib
+
+# Local environment and test artifacts
+.env.local
+.env.*.local
+.vercel/
+.pytest_cache/
+frontend/playwright-report/
+frontend/test-results/

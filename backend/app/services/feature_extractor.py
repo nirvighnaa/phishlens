@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 
 import tldextract
 
+extract_domain = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
+
 SUSPICIOUS_KEYWORDS = [
     "login", "signin", "verify", "account", "update", "secure",
     "banking", "confirm", "password", "webscr", "billing",
@@ -61,7 +63,7 @@ def extract_hostname_features(url: str) -> dict:
     Assumes the URL has already passed validate_url().
     """
     host = normalized_hostname(url)
-    extracted = tldextract.extract(url)
+    extracted = extract_domain(url)
 
     subdomain_parts = [p for p in extracted.subdomain.split(".") if p]
     if subdomain_parts and subdomain_parts[0] == "www":
@@ -93,7 +95,7 @@ def extract_features(url: str) -> dict:
     """
     parsed = urlparse(url)
     hostname = parsed.hostname or ""
-    extracted = tldextract.extract(url)
+    extracted = extract_domain(url)
 
     subdomain = extracted.subdomain
     subdomain_count = len(subdomain.split(".")) if subdomain else 0

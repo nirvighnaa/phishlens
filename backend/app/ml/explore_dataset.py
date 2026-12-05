@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_PATH = Path(__file__).resolve().parents[3] / "data" / "processed" / "dataset_features.csv"
+DATA_PATH = Path(__file__).resolve().parents[3] / "data" / "processed" / "hostname_features.csv"
 
 
 def main():
-    df = pd.read_csv(DATA_PATH)
+    df = pd.read_csv(DATA_PATH, keep_default_na=False)
 
     print("=" * 60)
     print("SHAPE")
@@ -41,7 +41,7 @@ def main():
     print("\n" + "=" * 60)
     print("NUMERIC FEATURE SUMMARY STATISTICS")
     print("=" * 60)
-    numeric_cols = df.select_dtypes(include=["int64", "float64", "bool"]).columns
+    numeric_cols = df.select_dtypes(include=["number", "bool"]).columns
     print(df[numeric_cols].describe().T)
 
     print("\n" + "=" * 60)
@@ -53,9 +53,9 @@ def main():
             print(f"  WARNING: '{col}' is {top_freq:.1%} the same value — likely uninformative")
 
     print("\n" + "=" * 60)
-    print("CATEGORICAL COLUMN: 'tld' — top 10 values")
+    print("CATEGORICAL COLUMN: 'host_tld' — top 10 values")
     print("=" * 60)
-    print(df["tld"].value_counts().head(10))
+    print(df["host_tld"].value_counts().head(10))
 
     print("\n" + "=" * 60)
     print("FEATURE MEANS SPLIT BY LABEL (phishing vs legitimate)")
